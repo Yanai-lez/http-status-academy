@@ -1,80 +1,114 @@
-
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
+<meta name="description" content="מדריך אינטראקטיבי בעברית לקודי סטטוס של HTTP: חיפוש, הסברים, טיפים לתיקון ומבחן.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>HTTP Status Academy</title>
 <style>
-:root {
+:root{
   --bg:#0b1020;--panel:#141d32;--panel2:#1c2942;
   --text:#f1f5ff;--muted:#9aa9c4;--accent:#8b9cff;
-  --green:#35d69a;--blue:#65aaff;--yellow:#ffbd59;
-  --red:#ff687b;--border:#293752;
+  --green:#35d69a;--blue:#65aaff;--yellow:#ffbd59;--red:#ff687b;--border:#293752;
+  --hero:#293d76;--hover:#354b80;--codebg:#0a1223;--codetext:#b9cbff;--tag:#28344c;
+  --goodbg:#123c31;--goodtext:#8affc9;--badbg:#49232c;--badtext:#ffb4bd;
+}
+[data-theme="light"]{
+  --bg:#f3f6ff;--panel:#ffffff;--panel2:#e9eefc;
+  --text:#14203b;--muted:#5b6b8c;--accent:#4a5fe0;
+  --green:#0f9d6b;--blue:#1f6fe0;--yellow:#b9740a;--red:#d12f45;--border:#d3dcf2;
+  --hero:#c9d6ff;--hover:#d5defa;--codebg:#eef2ff;--codetext:#27408b;--tag:#e3e9fb;
+  --goodbg:#d9f7ea;--goodtext:#0b6b48;--badbg:#fde0e5;--badtext:#9b1b30;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,sans-serif;line-height:1.6}
-header{padding:38px 18px;text-align:center;
-background:radial-gradient(ellipse at top,#293d76,#0b1020 75%)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.6;transition:background .2s,color .2s}
+header{padding:30px 18px;text-align:center;position:relative;background:radial-gradient(ellipse at top,var(--hero),var(--bg) 75%)}
+.logo{width:84px;height:84px;display:block;margin:0 auto 6px;filter:drop-shadow(0 6px 18px rgba(101,170,255,.35))}
 header h1{font-size:35px;margin:0}
-header p{color:var(--muted);margin:8px 0}
+header p{color:var(--muted);margin:6px 0}
+#themeBtn{position:absolute;top:14px;left:14px;font-size:18px;padding:8px 12px}
 .container{max-width:1050px;margin:auto;padding:18px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
-.stat,.card,.quiz,.detail{background:var(--panel);border:1px solid var(--border);
-border-radius:14px;padding:15px}
+.stat,.card,.quiz,.detail{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px}
+.card{margin:8px 0}
 .stat{text-align:center}
 .stat strong{font-size:25px;display:block}
 .stat span{font-size:12px;color:var(--muted)}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-button,.tab{border:1px solid var(--border);background:var(--panel2);
-color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;
-font-size:14px}
-button:hover,.tab.active{background:#354b80;border-color:var(--accent)}
-input{width:100%;padding:14px;border-radius:10px;
-background:var(--panel);border:1px solid var(--border);
-color:white;font-size:16px;outline:none;margin-bottom:12px}
+button,.tab{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-size:14px;font-family:inherit}
+button:hover,.tab.active,.category.active{background:var(--hover);border-color:var(--accent)}
+.category.active{font-weight:bold}
+button:focus-visible,.code-card:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default;opacity:.85}
+input{width:100%;padding:14px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:16px;outline:none;margin-bottom:12px;font-family:inherit}
 input:focus{border-color:var(--accent)}
 .categories{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
 .category{font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.code-card{cursor:pointer;transition:.15s}
+.code-card{cursor:pointer;transition:.15s;margin:0}
 .code-card:hover{transform:translateY(-3px);border-color:var(--accent)}
 .code{font-size:27px;font-weight:bold}
 .name{font-weight:bold;margin:3px 0}
-.desc{font-size:13px;color:var(--muted)}
-.tag{display:inline-block;font-size:11px;padding:3px 9px;
-border-radius:20px;margin-top:8px;background:#28344c}
-.c2{color:var(--green)}.c3{color:var(--blue)}
-.c4{color:var(--yellow)}.c5{color:var(--red)}
-section{margin:25px 0}
+.desc{font-size:13px;color:var(--muted);direction:ltr;text-align:right}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;margin-top:8px;background:var(--tag)}
+.c1{color:var(--accent)}.c2{color:var(--green)}.c3{color:var(--blue)}.c4{color:var(--yellow)}.c5{color:var(--red)}
 h2{font-size:22px}
 .hidden{display:none!important}
 .detail{margin-top:15px;padding:20px}
-.detail h2{font-size:28px}
-.back{margin-bottom:15px}
-.example{background:#0a1223;border-radius:10px;padding:12px;
-color:#b9cbff;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.detail h2{font-size:28px;margin-top:6px}
+.detail-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.example{background:var(--codebg);border-radius:10px;padding:12px;color:var(--codetext);direction:ltr;text-align:left;overflow-wrap:anywhere;font-family:Consolas,monospace;white-space:pre-wrap}
+.fixbox{background:var(--panel2);border-right:4px solid var(--yellow);border-radius:10px;padding:12px 14px;margin:12px 0}
+.fixbox ul{margin:6px 0 0;padding-right:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;font-size:13px}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
 .quiz{margin-top:15px}
+.bar{height:8px;background:var(--panel2);border-radius:8px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
 .option{display:block;width:100%;text-align:right;margin:8px 0}
+.option.right{border-color:var(--green);background:var(--goodbg)}
+.option.wrong{border-color:var(--red);background:var(--badbg)}
 .result{padding:12px;border-radius:10px;margin-top:12px}
-.good{background:#123c31;color:#8affc9}
-.bad{background:#49232c;color:#ffb4bd}
+.good{background:var(--goodbg);color:var(--goodtext)}
+.bad{background:var(--badbg);color:var(--badtext)}
+.quiz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#toTop{position:fixed;bottom:18px;left:18px;border-radius:50%;width:46px;height:46px;padding:0;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:var(--panel);border:1px solid var(--accent);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
 footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 .small{font-size:12px;color:var(--muted)}
+kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:12px}
+@media (max-width:600px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  header h1{font-size:27px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+  .code{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
-  <div style="font-size:40px">🌐</div>
+  <button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="החלפת מצב בהיר/כהה" title="מצב בהיר / כהה">🌙</button>
+  <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="לוגו HTTP Status Academy">
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b9cff"/><stop offset="1" stop-color="#35d69a"/></linearGradient></defs>
+    <rect x="4" y="4" width="112" height="112" rx="26" fill="#1c2942" stroke="url(#lg)" stroke-width="4"/>
+    <circle cx="60" cy="56" r="30" fill="none" stroke="url(#lg)" stroke-width="5"/>
+    <ellipse cx="60" cy="56" rx="13" ry="30" fill="none" stroke="url(#lg)" stroke-width="4"/>
+    <path d="M30 56h60M36 40h48M36 72h48" stroke="url(#lg)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <rect x="30" y="88" width="60" height="20" rx="10" fill="url(#lg)"/>
+    <text x="60" y="103" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0b1020">200 OK</text>
+  </svg>
   <h1>HTTP Status Academy</h1>
   <p>לומדים להבין את שפת השרתים והאינטרנט</p>
   <p>מדריך אינטראקטיבי לקודי HTTP</p>
-  <button id="installApp" class="hidden" type="button" style="margin-top:12px;background:#354b80;border-color:#8b9cff">⬇️ התקנת האפליקציה</button>
+  <button id="installApp" class="hidden" type="button" style="margin-top:12px">⬇️ התקנת האפליקציה</button>
 </header>
 
 <main class="container">
@@ -86,37 +120,43 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 </div>
 
 <nav>
-  <button class="tab active" onclick="showPage('library',this)">📚 ספריית הקודים</button>
-  <button class="tab" onclick="showPage('quiz',this)">🧠 מבחן</button>
-  <button class="tab" onclick="showPage('about',this)">💡 איך זה עובד?</button>
+  <button class="tab active" data-page="library" onclick="showPage('library')">📚 ספריית הקודים</button>
+  <button class="tab" data-page="quiz" onclick="showPage('quiz')">🧠 מבחן</button>
+  <button class="tab" data-page="about" onclick="showPage('about')">💡 איך זה עובד?</button>
 </nav>
 
 <div id="library">
-  <h2>ספריית קודי HTTP</h2>
-  <input id="search" placeholder="🔍 חפש קוד, שם או משמעות..." oninput="render()">
-  <div class="categories">
-    <button class="category" onclick="setFilter('all')">הכול</button>
-    <button class="category" onclick="setFilter('1')">1XX מידע</button>
-    <button class="category" onclick="setFilter('2')">2XX הצלחה</button>
-    <button class="category" onclick="setFilter('3')">3XX הפניות</button>
-    <button class="category" onclick="setFilter('4')">4XX בקשה</button>
-    <button class="category" onclick="setFilter('5')">5XX שרת</button>
+  <div id="listView">
+    <h2>ספריית קודי HTTP</h2>
+    <input id="search" type="search" placeholder="🔍 חפש קוד, שם או משמעות...  ( / לחיפוש מהיר )" oninput="render()" autocomplete="off">
+    <div class="categories" id="cats">
+      <button class="category active" data-f="all" onclick="setFilter('all')">הכול</button>
+      <button class="category" data-f="top" onclick="setFilter('top')">⭐ נפוצים</button>
+      <button class="category" data-f="1" onclick="setFilter('1')">1XX מידע</button>
+      <button class="category" data-f="2" onclick="setFilter('2')">2XX הצלחה</button>
+      <button class="category" data-f="3" onclick="setFilter('3')">3XX הפניות</button>
+      <button class="category" data-f="4" onclick="setFilter('4')">4XX בקשה</button>
+      <button class="category" data-f="5" onclick="setFilter('5')">5XX שרת</button>
+    </div>
+    <p class="small" id="count"></p>
+    <div class="grid" id="cards"></div>
   </div>
-  <p class="small" id="count"></p>
-  <div class="grid" id="cards"></div>
   <div id="detail" class="detail hidden"></div>
 </div>
 
 <div id="quiz" class="hidden">
   <h2>🧠 מבחן HTTP</h2>
-  <p>בדוק כמה אתה באמת יודע על קודי HTTP.</p>
+  <p>בדוק כמה אתה באמת יודע על קודי HTTP. <span class="small" id="best"></span></p>
   <div class="quiz">
+    <div class="bar"><i id="progress" style="width:0"></i></div>
     <div id="question"></div>
     <div id="options"></div>
-    <div id="feedback"></div>
-    <button id="next" class="hidden" onclick="nextQuestion()">השאלה הבאה ←</button>
+    <div id="feedback" aria-live="polite"></div>
+    <div class="quiz-actions">
+      <button id="next" class="hidden" onclick="nextQuestion()">השאלה הבאה ←</button>
+      <button onclick="startQuiz()">🔄 התחל מבחן חדש</button>
+    </div>
     <div id="score" class="hidden"></div>
-    <button onclick="startQuiz()">🔄 התחל מבחן חדש</button>
   </div>
 </div>
 
@@ -127,7 +167,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
     <p>כשאתה פותח אתר, הדפדפן שולח בקשה לשרת. השרת מחזיר תשובה, ובתשובה נמצא גם קוד סטטוס.</p>
   </div>
   <h2>חמש משפחות הקודים</h2>
-  <div class="card"><b class="c2">1XX – מידע</b><br>הבקשה התקבלה והתהליך ממשיך.</div>
+  <div class="card"><b class="c1">1XX – מידע</b><br>הבקשה התקבלה והתהליך ממשיך.</div>
   <div class="card"><b class="c2">2XX – הצלחה</b><br>הבקשה הצליחה.</div>
   <div class="card"><b class="c3">3XX – הפניה</b><br>צריך לבצע פעולה נוספת, בדרך כלל לעבור לכתובת אחרת.</div>
   <div class="card"><b class="c4">4XX – שגיאת בקשה</b><br>יש בעיה בבקשה או בהרשאות של הלקוח.</div>
@@ -137,10 +177,14 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
     לא כל קוד הוא שגיאה! למשל 200 הוא הצלחה, 301 הוא הפניה ו-404 הוא שגיאה.
     בנוסף, קוד 4XX לא תמיד אומר שהמשתמש אשם — לפעמים האתר עצמו יצר קישור שגוי.
   </div>
+  <h2>קיצורי מקלדת</h2>
+  <div class="card"><kbd>/</kbd> חיפוש מהיר · <kbd>←</kbd> <kbd>→</kbd> מעבר בין קודים בעמוד קוד · <kbd>Esc</kbd> חזרה לרשימה</div>
 </div>
 </main>
 
 <footer>HTTP Status Academy · נבנה ללמידה ולהיכרות עם האינטרנט 🌐</footer>
+<button id="toTop" class="hidden" type="button" onclick="scrollTo({top:0})" aria-label="חזרה למעלה">↑</button>
+<div id="toast" role="status"></div>
 
 <script>
 const data=[
@@ -225,48 +269,135 @@ const extra=[
 ["527","Railgun Error","שגיאת Railgun","קוד Cloudflare היסטורי הקשור לחיבור Railgun.","בעיה בחיבור למערכת Railgun."]
 ];
 const all=[...data,...extra];
-let filter='all';
-let quizList=[],qi=0,points=0,answered=false;
+const popular=['200','201','204','301','302','304','400','401','403','404','405','429','500','502','503','504'];
+const fixes={
+'400':['בדוק שה-JSON או הטופס שנשלחים תקינים ושאין שדות חסרים.','ודא שהכתובת (URL) לא מכילה תווים לא חוקיים.','נקה Cookies של האתר אם הכותרות פגומות.'],
+'401':['התחבר לחשבון או בדוק שהטוקן/מפתח ה-API תקין ולא פג תוקף.','בדוק שכותרת Authorization נשלחת נכון.'],
+'403':['ודא שיש לך הרשאה למשאב ושאתה מחובר לחשבון הנכון.','בשרת: בדוק הרשאות קבצים, חוקי חומת אש וכללי גישה.'],
+'404':['בדוק שהכתובת מדויקת (אותיות, סלאשים, סיומת).','באתר שלך: ודא שהקובץ קיים בשם המדויק. ב-GitHub Pages שם הקובץ חייב להיות index.html באותיות קטנות.','אם העמוד עבר, הוסף הפניה 301.'],
+'405':['בדוק שאתה משתמש בשיטה הנכונה (GET/POST/PUT/DELETE).','עיין בתיעוד ה-API לגבי השיטות המותרות בנתיב.'],
+'408':['נסה שוב, ייתכן שהחיבור איטי.','בשרת: הגדל את זמן ההמתנה לבקשות.'],
+'413':['הקטן את הקובץ או את גוף הבקשה.','בשרת: הגדל את מגבלת הגודל (למשל client_max_body_size ב-nginx).'],
+'429':['המתן מעט ונסה שוב, בדוק את הכותרת Retry-After.','הפחת את קצב הבקשות או הוסף מטמון.'],
+'500':['בדוק את לוגים של השרת, שם מופיעה הסיבה האמיתית.','חפש חריגה בקוד, הגדרה שגויה או חיבור למסד נתונים שנכשל.'],
+'502':['בדוק שהשרת האחורי (Backend) פועל ומגיב.','בדוק הגדרות פרוקסי / Load Balancer ונסה שוב אחרי כמה שניות.'],
+'503':['נסה שוב מאוחר יותר, ייתכן שהאתר בעומס או בתחזוקה.','בשרת: בדוק משאבים (זיכרון/CPU) והפעל מחדש שירותים.'],
+'504':['השרת האחורי איטי מדי: בדוק ביצועים ושאילתות כבדות.','הגדל את זמן ה-timeout בפרוקסי אם זה מוצדק.'],
+'520':['בדוק בלוגים של השרת המקורי למה החזיר תשובה לא תקינה.'],
+'521':['ודא שהשרת המקורי פועל ושחומת האש מאפשרת את כתובות Cloudflare.'],
+'522':['בדוק שהשרת המקורי מגיב ושהפורטים פתוחים.'],
+'524':['האצת התהליך בשרת או העברת עבודה כבדה לתהליך רקע.'],
+'525':['בדוק הגדרות SSL/TLS בשרת המקורי ובמצב ההצפנה ב-Cloudflare.'],
+'526':['התקן תעודת SSL תקפה בשרת המקורי או שנה מצב הצפנה ל-Full.']
+};
+const related={
+'301':['302','307','308'],'302':['301','303','307'],'307':['302','308'],'308':['301','307'],
+'401':['403','407'],'403':['401','404'],'404':['410','403'],'410':['404'],
+'500':['502','503','504'],'502':['503','504','500'],'503':['502','504','429'],'504':['502','503','408'],
+'429':['503','403'],'200':['201','204','206'],'201':['200','202'],'204':['200','205'],'400':['422','415','413'],'422':['400','409'],
+'408':['504','522'],'522':['524','504'],'524':['522','504']
+};
+let filter='all',current=null;
+let quizList=[],qi=0,points=0,answered=false,missed=[];
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function cls(code){return 'c'+code[0]}
-function setFilter(f){filter=f;document.getElementById('detail').classList.add('hidden');render()}
+function category(code){return {'1':'מידע','2':'הצלחה','3':'הפניה','4':'שגיאת בקשה','5':'שגיאת שרת'}[code[0]]||'לא רשמי'}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ערכת נושא */
+function applyTheme(t){
+ document.documentElement.setAttribute('data-theme',t);
+ $('themeBtn').textContent=t==='light'?'🌙':'☀️';
+ document.querySelector('meta[name=theme-color]').content=t==='light'?'#f3f6ff':'#0b1020';
+}
+function toggleTheme(){
+ const t=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+ applyTheme(t);store.set('theme',t);
+}
+applyTheme(store.get('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+
+/* ספרייה */
+function setFilter(f){
+ filter=f;
+ document.querySelectorAll('.category').forEach(b=>b.classList.toggle('active',b.dataset.f===f));
+ closeDetail();render();
+}
 function render(){
- const q=document.getElementById('search').value.toLowerCase().trim();
- const results=all.filter(x=>(filter==='all'||x[0][0]===filter)&&
- x.join(' ').toLowerCase().includes(q));
- document.getElementById('count').textContent=`מציג ${results.length} מתוך ${all.length} קודים`;
- document.getElementById('total').textContent=all.length;
- document.getElementById('cards').innerHTML=results.map(x=>`
- <div class="card code-card" onclick="showDetail('${x[0]}')">
+ const q=$('search').value.toLowerCase().trim();
+ const results=all.filter(x=>(filter==='all'||(filter==='top'?popular.includes(x[0]):x[0][0]===filter))&&x.join(' ').toLowerCase().includes(q));
+ $('count').textContent=`מציג ${results.length} מתוך ${all.length} קודים`;
+ $('total').textContent=all.length;
+ $('cards').innerHTML=results.map(x=>`
+ <div class="card code-card" tabindex="0" role="button" onclick="openCode('${x[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCode('${x[0]}')}">
  <div class="code ${cls(x[0])}">${x[0]}</div>
  <div class="name">${x[2]}</div>
  <div class="desc">${x[1]}</div>
  <span class="tag">${category(x[0])}</span>
- </div>`).join('')||'<p>לא נמצאו תוצאות.</p>';
+ </div>`).join('')||'<p>לא נמצאו תוצאות. נסה מילה אחרת או בחר "הכול".</p>';
 }
-function category(code){
- return {'1':'מידע','2':'הצלחה','3':'הפניה','4':'שגיאת בקשה','5':'שגיאת שרת'}[code[0]];
+function openCode(code){location.hash=code}
+function closeDetail(){
+ current=null;
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ $('detail').classList.add('hidden');$('listView').classList.remove('hidden');
+}
+function backToList(){
+ const was=current;closeDetail();
+ const el=[...document.querySelectorAll('.code-card')].find(c=>c.querySelector('.code').textContent===was);
+ if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
 }
 function showDetail(code){
- const x=all.find(a=>a[0]===code);
- const d=document.getElementById('detail');
- d.classList.remove('hidden');
+ const i=all.findIndex(a=>a[0]===code);
+ if(i<0){closeDetail();return}
+ const x=all[i];current=code;
+ showPage('library',true);
+ const tips=fixes[code];
+ const rel=(related[code]||[]).filter(c=>all.some(a=>a[0]===c));
+ const prev=all[i-1],next=all[i+1];
+ $('listView').classList.add('hidden');
+ const d=$('detail');d.classList.remove('hidden');
  d.innerHTML=`
- <button class="back" onclick="document.getElementById('detail').classList.add('hidden')">→ חזרה לרשימה</button>
+ <div class="detail-top">
+  <button onclick="backToList()">→ חזרה לרשימה</button>
+  <button onclick="copyLink()">🔗 העתק קישור</button>
+ </div>
+ <span class="tag">${category(code)}</span>
  <h2 class="${cls(code)}">${x[0]} – ${x[2]}</h2>
- <h3>${x[1]}</h3>
+ <h3 style="direction:ltr;text-align:right;margin:0 0 8px">${x[1]}</h3>
  <p>${x[3]}</p>
  <h3>💡 דוגמה מהחיים</h3>
  <p>${x[4]}</p>
+ <h3>📨 איך זה נראה בתשובת השרת</h3>
  <div class="example">HTTP/1.1 ${x[0]} ${x[1]}</div>
- <p class="small">קטגוריה: ${category(code)}</p>`;
- d.scrollIntoView({behavior:'smooth',block:'start'});
+ ${tips?`<div class="fixbox"><b>🛠️ איך מתקנים?</b><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
+ ${rel.length?`<h3>🔗 קודים קשורים</h3><div class="chips">${rel.map(c=>`<button class="chip" onclick="openCode('${c}')"><b class="${cls(c)}">${c}</b> ${all.find(a=>a[0]===c)[2]}</button>`).join('')}</div>`:''}
+ <div class="pager">
+  ${prev?`<button onclick="openCode('${prev[0]}')">→ ${prev[0]}</button>`:'<span></span>'}
+  ${next?`<button onclick="openCode('${next[0]}')">${next[0]} ←</button>`:'<span></span>'}
+ </div>`;
+ document.title=`${x[0]} ${x[1]} – HTTP Status Academy`;
+ scrollTo({top:0});
 }
-function showPage(page,btn){
- ['library','quiz','about'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==page));
- document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
+function copyLink(){
+ const url=location.href;
+ (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('הקישור הועתק ✓')).catch(()=>toast('לא הצלחתי להעתיק'));
 }
+function route(){
+ const code=decodeURIComponent(location.hash.slice(1));
+ if(code&&all.some(a=>a[0]===code))showDetail(code);
+ else{current=null;$('detail').classList.add('hidden');$('listView').classList.remove('hidden');document.title='HTTP Status Academy'}
+}
+window.addEventListener('hashchange',route);
+
+function showPage(page,keepDetail){
+ ['library','quiz','about'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(page==='library'&&!keepDetail&&current)closeDetail();
+}
+
+/* מבחן */
 const questions=[
 ["מה משמעות הקוד 404?",["אין הרשאה","העמוד לא נמצא","השרת עמוס","הבקשה הצליחה"],1],
 ["מה משמעות 403?",["אין הרשאה לגשת למשאב","הקובץ לא נמצא","נדרש תשלום","השרת מושבת"],0],
@@ -282,50 +413,93 @@ const questions=[
 ["מה אומר 504?",["תם זמן ההמתנה לשרת אחר","אין הרשאה","הדף עבר","הבקשה הצליחה"],0],
 ["איזו משפחה כוללת שגיאות שרת?",["2XX","3XX","4XX","5XX"],3],
 ["מה אומר 410?",["המשאב הוסר ואינו זמין יותר","השרת עמוס","נדרש סיסמה","הצלחה"],0],
-["מה משמעות 422?",["כתובת לא נמצאה","תוכן הבקשה לא ניתן לעיבוד","שרת לא זמין","הפניה זמנית"],1]
+["מה משמעות 422?",["כתובת לא נמצאה","תוכן הבקשה לא ניתן לעיבוד","שרת לא זמין","הפניה זמנית"],1],
+["איזה קוד מתאים כשנוצר משתמש חדש בהצלחה?",["200","201","204","302"],1],
+["איזה קוד אומר לדפדפן להשתמש בעותק השמור שלו?",["304","301","410","206"],0],
+["איזו משפחה כוללת הפניות?",["1XX","2XX","3XX","4XX"],2],
+["מה ההבדל בין 301 ל-302?",["301 קבועה, 302 זמנית","301 זמנית, 302 קבועה","אין הבדל","302 היא שגיאת שרת"],0],
+["קיבלת 405. מה כנראה קרה?",["השרת נפל","שלחת שיטת HTTP לא מותרת בנתיב","התוכן גדול מדי","נדרש תשלום"],1],
+["איזה קוד מופיע כשהקובץ שהעלית גדול מדי?",["413","408","416","511"],0],
+["מה אומר 521 של Cloudflare?",["השרת המקורי מסרב לחיבור","תעודת SSL פגה","הדף עבר","המשתמש חסום"],0],
+["אתה מקבל 5XX. של מי האחריות בדרך כלל?",["של המשתמש","של השרת","של הדפדפן בלבד","של ספק האינטרנט"],1],
+["אתר שרץ ב-GitHub Pages מחזיר 404 על הדף הראשי. מה כדאי לבדוק?",["ששם הקובץ הראשי הוא index.html","שהמחשב מחובר ל-Wi-Fi","שהדפדפן מעודכן","שיש מספיק זיכרון בשרת"],0]
 ];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildPool(){
+ const manual=questions.map(q=>({q:q[0],opts:q[1],a:q[2]}));
+ const auto=popular.filter(c=>!manual.some(m=>m.q.includes(c))).map(c=>{
+  const x=all.find(a=>a[0]===c);
+  const wrong=shuffle(all.filter(a=>a[2]!==x[2]&&a[0][0]!==c[0]).map(a=>a[2])).slice(0,3);
+  const opts=shuffle([x[2],...wrong]);
+  return {q:`מה משמעות הקוד ${c} (${x[1]})?`,opts,a:opts.indexOf(x[2])};
+ });
+ return [...manual,...auto];
+}
 function startQuiz(){
- quizList=[...questions].sort(()=>Math.random()-.5).slice(0,10);
- qi=0;points=0;document.getElementById('score').classList.add('hidden');
+ quizList=shuffle(buildPool()).slice(0,10).map(q=>{
+  const idx=shuffle(q.opts.map((_,i)=>i));
+  return {q:q.q,opts:idx.map(i=>q.opts[i]),a:idx.indexOf(q.a)};
+ });
+ qi=0;points=0;missed=[];
+ $('score').classList.add('hidden');
+ $('best').textContent=store.get('bestScore')?`ציון שיא: ${store.get('bestScore')} מתוך 10`:'';
  showQuestion();
 }
 function showQuestion(){
  answered=false;
  const q=quizList[qi];
- document.getElementById('question').innerHTML=`<b>שאלה ${qi+1} מתוך ${quizList.length}</b><h3>${q[0]}</h3>`;
- document.getElementById('options').innerHTML=q[1].map((a,i)=>
- `<button class="option" onclick="answer(${i})">${a}</button>`).join('');
- document.getElementById('feedback').innerHTML='';
- document.getElementById('next').classList.add('hidden');
+ $('progress').style.width=(qi/quizList.length*100)+'%';
+ $('question').innerHTML=`<b>שאלה ${qi+1} מתוך ${quizList.length}</b><h3>${q.q}</h3>`;
+ $('options').innerHTML=q.opts.map((a,i)=>`<button class="option" onclick="answer(${i})">${i+1}. ${a}</button>`).join('');
+ $('feedback').innerHTML='';
+ $('next').classList.add('hidden');
 }
 function answer(i){
  if(answered)return;
  answered=true;
- const q=quizList[qi],correct=i===q[2];
- if(correct)points++;
- document.getElementById('feedback').innerHTML=
- `<div class="result ${correct?'good':'bad'}">${correct?'✓ תשובה נכונה!':'✗ לא נכון.'} התשובה הנכונה: ${q[1][q[2]]}</div>`;
+ const q=quizList[qi],ok=i===q.a;
+ if(ok)points++;else missed.push(q);
+ $('feedback').innerHTML=`<div class="result ${ok?'good':'bad'}">${ok?'✓ תשובה נכונה!':'✗ לא נכון.'} התשובה הנכונה: ${q.opts[q.a]}</div>`;
  document.querySelectorAll('#options button').forEach((b,j)=>{
- b.disabled=true;
- if(j===q[2])b.style.borderColor='var(--green)';
+  b.disabled=true;
+  if(j===q.a)b.classList.add('right');else if(j===i)b.classList.add('wrong');
  });
- const next=document.getElementById('next');
+ const next=$('next');
  next.textContent=qi===quizList.length-1?'הצג תוצאה':'השאלה הבאה ←';
- next.classList.remove('hidden');
+ next.classList.remove('hidden');next.focus({preventScroll:true});
 }
 function nextQuestion(){
  qi++;
- if(qi>=quizList.length){
- document.getElementById('question').innerHTML='<h2>סיימת את המבחן! 🎉</h2>';
- document.getElementById('options').innerHTML='';
- document.getElementById('feedback').innerHTML='';
- document.getElementById('next').classList.add('hidden');
- document.getElementById('score').innerHTML=`<div class="result good" style="text-align:center"><h2>${points} מתוך ${quizList.length}</h2>${points===10?'מושלם! 🏆':points>=7?'עבודה טובה! 👏':'ממשיכים ללמוד ומשתפרים! 💪'}</div>`;
- document.getElementById('score').classList.remove('hidden');
- }else showQuestion();
+ if(qi<quizList.length)return showQuestion();
+ $('progress').style.width='100%';
+ $('question').innerHTML='<h2>סיימת את המבחן! 🎉</h2>';
+ $('options').innerHTML='';$('feedback').innerHTML='';$('next').classList.add('hidden');
+ const best=+store.get('bestScore')||0;
+ const isBest=points>best;
+ if(isBest)store.set('bestScore',points);
+ $('best').textContent=`ציון שיא: ${Math.max(points,best)} מתוך 10`;
+ $('score').innerHTML=`<div class="result good" style="text-align:center"><h2>${points} מתוך ${quizList.length}</h2>${points===10?'מושלם! 🏆':points>=7?'עבודה טובה! 👏':'ממשיכים ללמוד ומשתפרים! 💪'}${isBest&&points>0?'<br><b>🎖️ שיא חדש!</b>':''}</div>`
+ +(missed.length?`<div class="card"><b>כדאי לחזור על:</b><ul>${missed.map(m=>`<li>${m.q} ← ${m.opts[m.a]}</li>`).join('')}</ul></div>`:'');
+ $('score').classList.remove('hidden');
 }
+
+/* קיצורי מקלדת וגלילה */
+document.addEventListener('keydown',e=>{
+ const tag=(e.target.tagName||'').toLowerCase();
+ const typing=tag==='input'||tag==='textarea';
+ if(e.key==='/'&&!typing){e.preventDefault();showPage('library',true);if(current)closeDetail();$('search').focus()}
+ else if(e.key==='Escape'){if(typing)e.target.blur();else if(current)backToList()}
+ else if(!typing&&current&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+  const i=all.findIndex(a=>a[0]===current),n=all[i+(e.key==='ArrowLeft'?1:-1)];
+  if(n)openCode(n[0]);
+ }
+ else if(!typing&&!$('quiz').classList.contains('hidden')&&/^[1-4]$/.test(e.key)&&!answered&&quizList[qi]){answer(+e.key-1)}
+});
+addEventListener('scroll',()=>$('toTop').classList.toggle('hidden',scrollY<400),{passive:true});
+
 render();
 startQuiz();
+route();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
