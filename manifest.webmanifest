@@ -12,6 +12,6 @@
   "theme_color": "#031a20",
   "orientation": "portrait",
   "icons": [
-    { "src": "academy-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "app-icon-2026.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
