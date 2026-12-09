@@ -18,10 +18,10 @@
   --goodbg:#123c31;--goodtext:#8affc9;--badbg:#49232c;--badtext:#ffb4bd;
 }
 [data-theme="light"]{
-  --bg:#f3f6ff;--panel:#ffffff;--panel2:#e9eefc;
+  --bg:#eaf0f8;--panel:#f7faff;--panel2:#e3ebf6;
   --text:#14203b;--muted:#5b6b8c;--accent:#4a5fe0;
   --green:#0f9d6b;--blue:#1f6fe0;--yellow:#b9740a;--red:#d12f45;--border:#d3dcf2;
-  --hero:#c9d6ff;--hover:#d5defa;--codebg:#eef2ff;--codetext:#27408b;--tag:#e3e9fb;
+  --hero:#c7d9ed;--hover:#d5e3f2;--codebg:#e6eef8;--codetext:#244365;--tag:#dce7f3;
   --goodbg:#d9f7ea;--goodtext:#0b6b48;--badbg:#fde0e5;--badtext:#9b1b30;
 }
 *{box-sizing:border-box}
@@ -96,7 +96,7 @@ kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;pa
 <body>
 <header>
   <button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="החלפת מצב בהיר/כהה" title="מצב בהיר / כהה">🌙</button>
-  <img class="logo" src="academy-logo.svg" alt="HTTP Status Academy">
+  <img class="logo" id="siteLogo" src="academy-logo.svg" alt="HTTP Status Academy">
   <h1>HTTP Status Academy</h1>
   <p>לומדים להבין את שפת השרתים והאינטרנט</p>
   <p>מדריך אינטראקטיבי לקודי HTTP</p>
@@ -302,7 +302,8 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 function applyTheme(t){
  document.documentElement.setAttribute('data-theme',t);
  $('themeBtn').textContent=t==='light'?'🌙':'☀️';
- document.querySelector('meta[name=theme-color]').content=t==='light'?'#f3f6ff':'#0b1020';
+ $('siteLogo').src=t==='light'?'academy-logo-light.svg':'academy-logo.svg';
+ document.querySelector('meta[name=theme-color]').content=t==='light'?'#eaf0f8':'#0b1020';
 }
 function toggleTheme(){
  const t=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
