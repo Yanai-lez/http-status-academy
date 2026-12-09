@@ -4,6 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>HTTP Status Academy</title>
 <style>
 :root {
@@ -70,6 +74,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
   <h1>HTTP Status Academy</h1>
   <p>לומדים להבין את שפת השרתים והאינטרנט</p>
   <p>מדריך אינטראקטיבי לקודי HTTP</p>
+  <button id="installApp" class="hidden" type="button" style="margin-top:12px;background:#354b80;border-color:#8b9cff">⬇️ התקנת האפליקציה</button>
 </header>
 
 <main class="container">
@@ -321,6 +326,26 @@ function nextQuestion(){
 }
 render();
 startQuiz();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.error));
+}
+let installPrompt;
+const installButton = document.getElementById("installApp");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.classList.remove("hidden");
+});
+installButton.addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.classList.add("hidden");
+});
+window.addEventListener("appinstalled", () => installButton.classList.add("hidden"));
 </script>
 </body>
 </html>
