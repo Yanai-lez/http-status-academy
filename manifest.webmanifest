@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "HTTP Status Academy",
+  "short_name": "HTTP Academy",
+  "description": "מדריך אינטראקטיבי ללימוד קודי HTTP",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
