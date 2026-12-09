@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTTP Status Academy</title>
+<style>
+:root {
+  --bg:#0b1020;--panel:#141d32;--panel2:#1c2942;
+  --text:#f1f5ff;--muted:#9aa9c4;--accent:#8b9cff;
+  --green:#35d69a;--blue:#65aaff;--yellow:#ffbd59;
+  --red:#ff687b;--border:#293752;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;line-height:1.6}
+header{padding:38px 18px;text-align:center;
+background:radial-gradient(ellipse at top,#293d76,#0b1020 75%)}
+header h1{font-size:35px;margin:0}
+header p{color:var(--muted);margin:8px 0}
+.container{max-width:1050px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
+.stat,.card,.quiz,.detail{background:var(--panel);border:1px solid var(--border);
+border-radius:14px;padding:15px}
+.stat{text-align:center}
+.stat strong{font-size:25px;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button,.tab{border:1px solid var(--border);background:var(--panel2);
+color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;
+font-size:14px}
+button:hover,.tab.active{background:#354b80;border-color:var(--accent)}
+input{width:100%;padding:14px;border-radius:10px;
+background:var(--panel);border:1px solid var(--border);
+color:white;font-size:16px;outline:none;margin-bottom:12px}
+input:focus{border-color:var(--accent)}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.category{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.code-card{cursor:pointer;transition:.15s}
+.code-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.code{font-size:27px;font-weight:bold}
+.name{font-weight:bold;margin:3px 0}
+.desc{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;
+border-radius:20px;margin-top:8px;background:#28344c}
+.c2{color:var(--green)}.c3{color:var(--blue)}
+.c4{color:var(--yellow)}.c5{color:var(--red)}
+section{margin:25px 0}
+h2{font-size:22px}
+.hidden{display:none!important}
+.detail{margin-top:15px;padding:20px}
+.detail h2{font-size:28px}
+.back{margin-bottom:15px}
+.example{background:#0a1223;border-radius:10px;padding:12px;
+color:#b9cbff;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.quiz{margin-top:15px}
+.option{display:block;width:100%;text-align:right;margin:8px 0}
+.result{padding:12px;border-radius:10px;margin-top:12px}
+.good{background:#123c31;color:#8affc9}
+.bad{background:#49232c;color:#ffb4bd}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:40px">🌐</div>
+  <h1>HTTP Status Academy</h1>
+  <p>לומדים להבין את שפת השרתים והאינטרנט</p>
+  <p>מדריך אינטראקטיבי לקודי HTTP</p>
+</header>
+
+<main class="container">
+<div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>קודים במדריך</span></div>
+  <div class="stat"><strong class="c2">2XX</strong><span>הצלחה</span></div>
+  <div class="stat"><strong class="c4">4XX</strong><span>שגיאות בקשה</span></div>
+  <div class="stat"><strong class="c5">5XX</strong><span>שגיאות שרת</span></div>
+</div>
+
+<nav>
+  <button class="tab active" onclick="showPage('library',this)">📚 ספריית הקודים</button>
+  <button class="tab" onclick="showPage('quiz',this)">🧠 מבחן</button>
+  <button class="tab" onclick="showPage('about',this)">💡 איך זה עובד?</button>
+</nav>
+
+<div id="library">
+  <h2>ספריית קודי HTTP</h2>
+  <input id="search" placeholder="🔍 חפש קוד, שם או משמעות..." oninput="render()">
+  <div class="categories">
+    <button class="category" onclick="setFilter('all')">הכול</button>
+    <button class="category" onclick="setFilter('1')">1XX מידע</button>
+    <button class="category" onclick="setFilter('2')">2XX הצלחה</button>
+    <button class="category" onclick="setFilter('3')">3XX הפניות</button>
+    <button class="category" onclick="setFilter('4')">4XX בקשה</button>
+    <button class="category" onclick="setFilter('5')">5XX שרת</button>
+  </div>
+  <p class="small" id="count"></p>
+  <div class="grid" id="cards"></div>
+  <div id="detail" class="detail hidden"></div>
+</div>
+
+<div id="quiz" class="hidden">
+  <h2>🧠 מבחן HTTP</h2>
+  <p>בדוק כמה אתה באמת יודע על קודי HTTP.</p>
+  <div class="quiz">
+    <div id="question"></div>
+    <div id="options"></div>
+    <div id="feedback"></div>
+    <button id="next" class="hidden" onclick="nextQuestion()">השאלה הבאה ←</button>
+    <div id="score" class="hidden"></div>
+    <button onclick="startQuiz()">🔄 התחל מבחן חדש</button>
+  </div>
+</div>
+
+<div id="about" class="hidden">
+  <h2>מה זה בכלל HTTP?</h2>
+  <div class="card">
+    <p>HTTP הוא פרוטוקול התקשורת שמשמש דפדפנים ושרתים להעברת מידע באינטרנט.</p>
+    <p>כשאתה פותח אתר, הדפדפן שולח בקשה לשרת. השרת מחזיר תשובה, ובתשובה נמצא גם קוד סטטוס.</p>
+  </div>
+  <h2>חמש משפחות הקודים</h2>
+  <div class="card"><b class="c2">1XX – מידע</b><br>הבקשה התקבלה והתהליך ממשיך.</div>
+  <div class="card"><b class="c2">2XX – הצלחה</b><br>הבקשה הצליחה.</div>
+  <div class="card"><b class="c3">3XX – הפניה</b><br>צריך לבצע פעולה נוספת, בדרך כלל לעבור לכתובת אחרת.</div>
+  <div class="card"><b class="c4">4XX – שגיאת בקשה</b><br>יש בעיה בבקשה או בהרשאות של הלקוח.</div>
+  <div class="card"><b class="c5">5XX – שגיאת שרת</b><br>השרת לא הצליח להשלים בקשה תקינה.</div>
+  <h2>חשוב לדעת</h2>
+  <div class="card">
+    לא כל קוד הוא שגיאה! למשל 200 הוא הצלחה, 301 הוא הפניה ו-404 הוא שגיאה.
+    בנוסף, קוד 4XX לא תמיד אומר שהמשתמש אשם — לפעמים האתר עצמו יצר קישור שגוי.
+  </div>
+</div>
+</main>
+
+<footer>HTTP Status Academy · נבנה ללמידה ולהיכרות עם האינטרנט 🌐</footer>
+
+<script>
+const data=[
+["100","Continue","המשך","השרת קיבל את החלק הראשוני של הבקשה ומצפה להמשך.","השרת ממתין להמשך שליחת הבקשה."],
+["101","Switching Protocols","החלפת פרוטוקול","השרת מסכים לעבור לפרוטוקול תקשורת אחר.","למשל מעבר לחיבור WebSocket."],
+["102","Processing","בעיבוד","השרת קיבל את הבקשה ומעבד אותה, אך עדיין אין תשובה סופית.","פעולה שלוקחת זמן."],
+["103","Early Hints","מידע מוקדם","השרת שולח רמזים מוקדמים לדפדפן לפני התשובה הסופית.","הדפדפן יכול להתחיל לטעון משאבים מראש."],
+
+["200","OK","הצלחה","הבקשה הושלמה בהצלחה.","פתחת עמוד באתר והשרת החזיר אותו."],
+["201","Created","נוצר","הבקשה הצליחה ונוצר משאב חדש.","יצרת משתמש חדש."],
+["202","Accepted","התקבל","הבקשה התקבלה אך העיבוד שלה עדיין לא הושלם.","שלחת קובץ לעיבוד בתור."],
+["203","Non-Authoritative Information","מידע לא מקורי","הבקשה הצליחה, אבל המידע שהוחזר שונה על ידי גורם מתווך.","שרת ביניים שינה את המידע."],
+["204","No Content","ללא תוכן","הבקשה הצליחה ואין צורך להחזיר תוכן.","שמרת שינוי והשרת לא צריך להחזיר דף."],
+["205","Reset Content","איפוס תוכן","הבקשה הצליחה והלקוח מתבקש לאפס את התצוגה או הטופס.","איפוס טופס לאחר פעולה."],
+["206","Partial Content","תוכן חלקי","השרת החזיר רק חלק מהתוכן המבוקש.","הורדת קובץ בחלקים."],
+["207","Multi-Status","מספר מצבים","השרת מחזיר מידע על תוצאות של כמה פעולות.","פעולות WebDAV."],
+["208","Already Reported","כבר דווח","משאב כבר דווח קודם לכן בתשובת Multi-Status.","מונע דיווח כפול."],
+["226","IM Used","בוצע שימוש בעדכון","השרת החזיר תוצאה של עדכון באמצעות שינויים ביחס לגרסה קודמת.","העברת שינויים בלבד."],
+
+["300","Multiple Choices","אפשרויות רבות","קיימות כמה אפשרויות למשאב המבוקש.","יש כמה גרסאות של אותו תוכן."],
+["301","Moved Permanently","עבר לצמיתות","המשאב עבר לכתובת חדשה באופן קבוע.","אתר שינה כתובת של עמוד."],
+["302","Found","נמצא במקום אחר","הפניה זמנית לכתובת אחרת.","האתר מפנה זמנית לעמוד אחר."],
+["303","See Other","ראה במקום אחר","השרת מפנה את הלקוח לכתובת אחרת באמצעות GET.","הפניה לאחר שליחת טופס."],
+["304","Not Modified","לא השתנה","המשאב לא השתנה מאז הבקשה הקודמת.","הדפדפן משתמש בעותק השמור שלו."],
+["305","Use Proxy","השתמש בפרוקסי","קוד היסטורי שהורה להשתמש בשרת מתווך. אינו בשימוש רגיל.","קוד שהוצא משימוש."],
+["306","Unused","לא בשימוש","קוד שמור שאינו בשימוש.","אין פעולה רגילה."],
+["307","Temporary Redirect","הפניה זמנית","הפניה זמנית תוך שמירה על שיטת הבקשה המקורית.","POST נשאר POST."],
+["308","Permanent Redirect","הפניה קבועה","הפניה קבועה תוך שמירה על שיטת הבקשה המקורית.","מעבר קבוע לכתובת אחרת."],
+
+["400","Bad Request","בקשה שגויה","השרת לא מצליח להבין את הבקשה בגלל מבנה או נתונים לא תקינים.","נשלח JSON פגום ל-API."],
+["401","Unauthorized","נדרשת הזדהות","צריך להזדהות כדי לקבל גישה למשאב.","לא התחברת לחשבון."],
+["402","Payment Required","נדרש תשלום","קוד שמור לשימוש עתידי, ולעיתים משמש מערכות תשלום.","מנוי או תשלום נדרש."],
+["403","Forbidden","גישה אסורה","השרת הבין את הבקשה אך מסרב לאפשר גישה.","אין הרשאה לצפות באזור ניהול."],
+["404","Not Found","לא נמצא","המשאב המבוקש לא נמצא.","נכנסת לקישור של עמוד שלא קיים."],
+["405","Method Not Allowed","שיטה אסורה","שיטת HTTP שבחרת אינה מותרת במשאב הזה.","ניסית לשלוח POST לנתיב שמאפשר רק GET."],
+["406","Not Acceptable","לא מתאים לבקשה","השרת לא יכול להחזיר תוכן בפורמט שהלקוח ביקש.","ביקשת פורמט שאינו נתמך."],
+["407","Proxy Authentication Required","נדרשת הזדהות מול פרוקסי","צריך להזדהות מול שרת מתווך.","רשת ארגונית דורשת התחברות."],
+["408","Request Timeout","תם זמן הבקשה","השרת לא קיבל את הבקשה במלואה בזמן שהוקצב.","החיבור איטי מדי."],
+["409","Conflict","התנגשות","הבקשה מתנגשת עם המצב הנוכחי של המשאב.","ניסית ליצור שם משתמש שכבר תפוס."],
+["410","Gone","הוסר לצמיתות","המשאב אינו זמין יותר והדבר ידוע לשרת.","עמוד נמחק לצמיתות."],
+["411","Length Required","נדרש אורך","השרת דורש כותרת Content-Length.","לא נשלח גודל תוכן נדרש."],
+["412","Precondition Failed","תנאי מקדים נכשל","תנאי שהוגדר בבקשה לא התקיים.","הגרסה של הקובץ כבר השתנתה."],
+["413","Content Too Large","התוכן גדול מדי","גודל הבקשה חורג מהמגבלה.","העלית קובץ גדול מדי."],
+["414","URI Too Long","כתובת ארוכה מדי","כתובת הבקשה ארוכה מדי לטיפול.","כתובת URL ענקית."],
+["415","Unsupported Media Type","סוג תוכן לא נתמך","סוג התוכן שנשלח אינו נתמך.","שלחת קובץ בפורמט לא מתאים."],
+["416","Range Not Satisfiable","טווח לא זמין","הטווח המבוקש של הקובץ אינו תקף.","ביקשת חלק שאינו קיים בקובץ."],
+["417","Expectation Failed","ציפייה נכשלה","השרת לא יכול לעמוד בציפייה שהוגדרה בכותרת Expect.","השרת לא תומך בציפייה שנשלחה."],
+["418","I'm a teapot","אני קומקום תה","קוד בדיחה שנוצר במסגרת April Fools Day בשנת 1998.","השרת הוא קומקום תה! 🫖"],
+["421","Misdirected Request","בקשה לשרת הלא נכון","הבקשה נשלחה לשרת שאינו מסוגל להחזיר תשובה עבורה.","חיבור לשרת הלא נכון."],
+["422","Unprocessable Content","תוכן שלא ניתן לעיבוד","מבנה הבקשה תקין, אבל הנתונים אינם ניתנים לעיבוד.","שדה חובה חסר או ערך לא מתאים."],
+["423","Locked","נעול","המשאב נעול.","קובץ נעול לעריכה."],
+["424","Failed Dependency","תלות נכשלה","פעולה נכשלה בגלל פעולה אחרת שהיא תלויה בה.","שלב קודם בתהליך נכשל."],
+["425","Too Early","מוקדם מדי","השרת מסרב לעבד בקשה שעלולה להישלח מחדש.","הגנה מפני בקשה חוזרת מוקדמת."],
+["426","Upgrade Required","נדרש שדרוג","השרת דורש מהלקוח לשדרג את הפרוטוקול.","נדרש פרוטוקול תקשורת אחר."],
+["428","Precondition Required","נדרש תנאי מקדים","השרת דורש תנאי בבקשה כדי למנוע התנגשויות.","נדרשת בדיקת גרסה לפני עדכון."],
+["429","Too Many Requests","יותר מדי בקשות","נשלחו יותר מדי בקשות בזמן קצר.","מערכת הגבילה אותך אחרי הרבה בקשות."],
+["431","Request Header Fields Too Large","כותרות גדולות מדי","כותרות הבקשה גדולות מדי.","נשלחו Cookies רבים מדי."],
+["451","Unavailable For Legal Reasons","לא זמין מסיבה משפטית","הגישה נחסמה מסיבות משפטיות.","תוכן חסום לפי דרישה חוקית."],
+
+["500","Internal Server Error","שגיאה פנימית בשרת","השרת נתקל בתקלה לא צפויה.","באג בקוד של האתר."],
+["501","Not Implemented","לא ממומש","השרת אינו תומך בפונקציונליות הדרושה.","נשלחה פעולה שהשרת לא יודע לבצע."],
+["502","Bad Gateway","שער לא תקין","שרת שפועל כשער קיבל תשובה לא תקינה משרת אחר.","שרת אחד לא קיבל תשובה תקינה מהשני."],
+["503","Service Unavailable","השירות לא זמין","השרת אינו מסוגל לטפל בבקשה כרגע.","האתר בעומס או בתחזוקה."],
+["504","Gateway Timeout","תם זמן ההמתנה לשער","שרת ביניים לא קיבל תשובה בזמן משרת אחר.","שרת ה-API לא ענה בזמן."],
+["505","HTTP Version Not Supported","גרסת HTTP לא נתמכת","השרת אינו תומך בגרסת HTTP שבבקשה.","הלקוח משתמש בגרסה לא נתמכת."],
+["506","Variant Also Negotiates","משא ומתן לא תקין","קיימת בעיה בהגדרת בחירת הייצוג של המשאב.","הגדרת שרת שגויה."],
+["507","Insufficient Storage","אין מספיק אחסון","השרת לא יכול לשמור את המידע הנדרש.","אין מקום אחסון."],
+["508","Loop Detected","זוהתה לולאה","השרת זיהה לולאה אינסופית בזמן עיבוד הבקשה.","תהליך חוזר שוב ושוב."],
+["510","Not Extended","לא הורחב","נדרשות הרחבות נוספות כדי לבצע את הבקשה.","שרת דורש הרחבה שלא נשלחה."],
+["511","Network Authentication Required","נדרשת הזדהות ברשת","צריך להזדהות כדי לקבל גישה לרשת.","התחברות לרשת Wi-Fi ציבורית."]
+];
+
+const extra=[
+["509","Bandwidth Limit Exceeded","חריגה מרוחב פס","קוד לא רשמי הנפוץ בחלק מספקי האחסון והשרתים.","האתר חרג ממכסת התעבורה."],
+["520","Unknown Error","שגיאה לא ידועה","קוד של Cloudflare: השרת המקורי החזיר תשובה לא צפויה.","Cloudflare לא הצליח לפרש את תשובת השרת."],
+["521","Web Server Is Down","שרת האינטרנט מושבת","קוד Cloudflare: השרת המקורי מסרב לחיבור.","שרת האתר לא מקבל חיבורים."],
+["522","Connection Timed Out","תם זמן החיבור","קוד Cloudflare: החיבור לשרת המקורי פג בזמן.","השרת לא הגיב בזמן."],
+["523","Origin Is Unreachable","השרת המקורי לא נגיש","קוד Cloudflare: לא ניתן להגיע לשרת המקורי.","בעיה בניתוב או בכתובת השרת."],
+["524","A Timeout Occurred","תם זמן העיבוד","קוד Cloudflare: החיבור הצליח אך השרת לא החזיר תשובה בזמן.","השרת עובד אבל איטי מדי."],
+["525","SSL Handshake Failed","כשל בחיבור SSL","קוד Cloudflare: יצירת חיבור SSL מול השרת נכשלה.","בעיה בתעודת SSL או בהגדרות TLS."],
+["526","Invalid SSL Certificate","תעודת SSL לא תקינה","קוד Cloudflare: תעודת האבטחה של השרת אינה תקינה.","תעודת HTTPS בעייתית."],
+["527","Railgun Error","שגיאת Railgun","קוד Cloudflare היסטורי הקשור לחיבור Railgun.","בעיה בחיבור למערכת Railgun."]
+];
+const all=[...data,...extra];
+let filter='all';
+let quizList=[],qi=0,points=0,answered=false;
+
+function cls(code){return 'c'+code[0]}
+function setFilter(f){filter=f;document.getElementById('detail').classList.add('hidden');render()}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase().trim();
+ const results=all.filter(x=>(filter==='all'||x[0][0]===filter)&&
+ x.join(' ').toLowerCase().includes(q));
+ document.getElementById('count').textContent=`מציג ${results.length} מתוך ${all.length} קודים`;
+ document.getElementById('total').textContent=all.length;
+ document.getElementById('cards').innerHTML=results.map(x=>`
+ <div class="card code-card" onclick="showDetail('${x[0]}')">
+ <div class="code ${cls(x[0])}">${x[0]}</div>
+ <div class="name">${x[2]}</div>
+ <div class="desc">${x[1]}</div>
+ <span class="tag">${category(x[0])}</span>
+ </div>`).join('')||'<p>לא נמצאו תוצאות.</p>';
+}
+function category(code){
+ return {'1':'מידע','2':'הצלחה','3':'הפניה','4':'שגיאת בקשה','5':'שגיאת שרת'}[code[0]];
+}
+function showDetail(code){
+ const x=all.find(a=>a[0]===code);
+ const d=document.getElementById('detail');
+ d.classList.remove('hidden');
+ d.innerHTML=`
+ <button class="back" onclick="document.getElementById('detail').classList.add('hidden')">→ חזרה לרשימה</button>
+ <h2 class="${cls(code)}">${x[0]} – ${x[2]}</h2>
+ <h3>${x[1]}</h3>
+ <p>${x[3]}</p>
+ <h3>💡 דוגמה מהחיים</h3>
+ <p>${x[4]}</p>
+ <div class="example">HTTP/1.1 ${x[0]} ${x[1]}</div>
+ <p class="small">קטגוריה: ${category(code)}</p>`;
+ d.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showPage(page,btn){
+ ['library','quiz','about'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==page));
+ document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+const questions=[
+["מה משמעות הקוד 404?",["אין הרשאה","העמוד לא נמצא","השרת עמוס","הבקשה הצליחה"],1],
+["מה משמעות 403?",["אין הרשאה לגשת למשאב","הקובץ לא נמצא","נדרש תשלום","השרת מושבת"],0],
+["איזה קוד מציין הצלחה רגילה?",["301","500","200","404"],2],
+["מה אומר 429?",["שרת לא זמין","יותר מדי בקשות","כתובת ארוכה מדי","התחברות הצליחה"],1],
+["מה משמעות 502?",["שגיאת שער בין שרתים","אין הרשאה","הפניה קבועה","תוכן גדול מדי"],0],
+["איזה קוד מציין שהאתר בתחזוקה או לא זמין זמנית?",["201","301","503","418"],2],
+["מה ההבדל בין 401 ל-403?",["אין הבדל","401 דורש הזדהות, 403 מסרב גישה","403 דורש הזדהות","401 אומר שהדף נמחק"],1],
+["מה אומר 301?",["הפניה קבועה","הפניה זמנית","שגיאת שרת","לא נמצא"],0],
+["מה אומר 500?",["הצלחה","שגיאה פנימית בשרת","אין הרשאה","הפניה"],1],
+["מה מיוחד ב-418?",["השרת עמוס","אני קומקום תה","הקובץ גדול","אין חיבור"],1],
+["מה משמעות 204?",["אין הרשאה","הצלחה ללא תוכן בתשובה","לא נמצא","שגיאת שרת"],1],
+["מה אומר 504?",["תם זמן ההמתנה לשרת אחר","אין הרשאה","הדף עבר","הבקשה הצליחה"],0],
+["איזו משפחה כוללת שגיאות שרת?",["2XX","3XX","4XX","5XX"],3],
+["מה אומר 410?",["המשאב הוסר ואינו זמין יותר","השרת עמוס","נדרש סיסמה","הצלחה"],0],
+["מה משמעות 422?",["כתובת לא נמצאה","תוכן הבקשה לא ניתן לעיבוד","שרת לא זמין","הפניה זמנית"],1]
+];
+function startQuiz(){
+ quizList=[...questions].sort(()=>Math.random()-.5).slice(0,10);
+ qi=0;points=0;document.getElementById('score').classList.add('hidden');
+ showQuestion();
+}
+function showQuestion(){
+ answered=false;
+ const q=quizList[qi];
+ document.getElementById('question').innerHTML=`<b>שאלה ${qi+1} מתוך ${quizList.length}</b><h3>${q[0]}</h3>`;
+ document.getElementById('options').innerHTML=q[1].map((a,i)=>
+ `<button class="option" onclick="answer(${i})">${a}</button>`).join('');
+ document.getElementById('feedback').innerHTML='';
+ document.getElementById('next').classList.add('hidden');
+}
+function answer(i){
+ if(answered)return;
+ answered=true;
+ const q=quizList[qi],correct=i===q[2];
+ if(correct)points++;
+ document.getElementById('feedback').innerHTML=
+ `<div class="result ${correct?'good':'bad'}">${correct?'✓ תשובה נכונה!':'✗ לא נכון.'} התשובה הנכונה: ${q[1][q[2]]}</div>`;
+ document.querySelectorAll('#options button').forEach((b,j)=>{
+ b.disabled=true;
+ if(j===q[2])b.style.borderColor='var(--green)';
+ });
+ const next=document.getElementById('next');
+ next.textContent=qi===quizList.length-1?'הצג תוצאה':'השאלה הבאה ←';
+ next.classList.remove('hidden');
+}
+function nextQuestion(){
+ qi++;
+ if(qi>=quizList.length){
+ document.getElementById('question').innerHTML='<h2>סיימת את המבחן! 🎉</h2>';
+ document.getElementById('options').innerHTML='';
+ document.getElementById('feedback').innerHTML='';
+ document.getElementById('next').classList.add('hidden');
+ document.getElementById('score').innerHTML=`<div class="result good" style="text-align:center"><h2>${points} מתוך ${quizList.length}</h2>${points===10?'מושלם! 🏆':points>=7?'עבודה טובה! 👏':'ממשיכים ללמוד ומשתפרים! 💪'}</div>`;
+ document.getElementById('score').classList.remove('hidden');
+ }else showQuestion();
+}
+render();
+startQuiz();
+</script>
+</body>
+</html>
