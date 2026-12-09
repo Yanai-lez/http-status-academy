@@ -1,4 +1,4 @@
-const CACHE_NAME = "http-status-academy-v6";
+const CACHE_NAME = "http-status-academy-v7";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest?v=20261209-2", "./favicon-2026.svg","./academy-logo-light.svg"];
 
 self.addEventListener("install", event => {
