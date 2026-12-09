@@ -1,5 +1,5 @@
-const CACHE_NAME = "http-status-academy-v5";
-const APP_FILES = ["./", "./index.html", "./manifest.webmanifest?v=20261209-2", "./favicon-2026.svg"];
+const CACHE_NAME = "http-status-academy-v6";
+const APP_FILES = ["./", "./index.html", "./manifest.webmanifest?v=20261209-2", "./favicon-2026.svg","./academy-logo-light.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
