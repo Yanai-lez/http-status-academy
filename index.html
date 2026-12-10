@@ -330,7 +330,7 @@ function setMode(m){
 }
 let quizList=[],qi=0,points=0,answered=false,missed=[];
 const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem('hsa:'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('hsa:'+k,v)}catch(e){}}};
 
 function cls(code){return 'c'+code[0]}
 function category(code){return {'1':'מידע','2':'הצלחה','3':'הפניה','4':'שגיאת בקשה','5':'שגיאת שרת'}[code[0]]||'לא רשמי'}
@@ -562,7 +562,7 @@ function nextQuestion(){
  $('progress').style.width='100%';
  $('question').innerHTML='<h2>סיימת את המבחן! 🎉</h2>';
  $('options').innerHTML='';$('feedback').innerHTML='';$('next').classList.add('hidden');
- const best=+store.get(bk())||0;
+ const best=Math.min(10,+store.get(bk())||0);
  const isBest=points>best;
  if(isBest)store.set(bk(),points);
  $('best').textContent=`ציון שיא: ${Math.max(points,best)} מתוך 10`;
