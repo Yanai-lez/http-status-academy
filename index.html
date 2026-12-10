@@ -41,7 +41,7 @@ header p{color:var(--muted);margin:6px 0}
 .stat span{font-size:12px;color:var(--muted)}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
 button,.tab{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-size:14px;font-family:inherit}
-button:hover,.tab.active,.category.active{background:var(--hover);border-color:var(--accent)}
+button:hover,.tab.active,.category.active,.mode.active{background:var(--hover);border-color:var(--accent)}
 .category.active{font-weight:bold}
 button:focus-visible,.code-card:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{cursor:default;opacity:.85}
@@ -91,6 +91,12 @@ kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;pa
   .code{font-size:23px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.flash{background:var(--panel);border:1px solid var(--border);border-radius:16px;min-height:230px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;gap:6px;user-select:none}
+.flash:hover{border-color:var(--accent)}
+.flash .big{font-size:64px;font-weight:bold;line-height:1.1}
+.fc-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px}
+.reqlabel{font-size:12px;color:var(--muted);margin:10px 0 4px}
 </style>
 </head>
 <body>
@@ -114,6 +120,7 @@ kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;pa
 <nav>
   <button class="tab active" data-page="library" onclick="showPage('library')">📚 ספריית הקודים</button>
   <button class="tab" data-page="quiz" onclick="showPage('quiz')">🧠 מבחן</button>
+  <button class="tab" data-page="flash" onclick="showPage('flash')">🃏 כרטיסי זיכרון</button>
   <button class="tab" data-page="about" onclick="showPage('about')">💡 איך זה עובד?</button>
 </nav>
 
@@ -138,7 +145,11 @@ kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;pa
 
 <div id="quiz" class="hidden">
   <h2>🧠 מבחן HTTP</h2>
-  <p>בדוק כמה אתה באמת יודע על קודי HTTP. <span class="small" id="best"></span></p>
+  <div class="quiz-actions" style="margin:0 0 10px">
+    <button class="mode active" data-m="regular" onclick="setMode('regular')">❓ מבחן רגיל</button>
+    <button class="mode" data-m="guess" onclick="setMode('guess')">🎯 נחש את הקוד</button>
+  </div>
+  <p id="modeHint">בדוק כמה אתה באמת יודע על קודי HTTP. <span class="small" id="best"></span></p>
   <div class="quiz">
     <div class="bar"><i id="progress" style="width:0"></i></div>
     <div id="question"></div>
@@ -149,6 +160,25 @@ kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;pa
       <button onclick="startQuiz()">🔄 התחל מבחן חדש</button>
     </div>
     <div id="score" class="hidden"></div>
+  </div>
+</div>
+
+<div id="flash" class="hidden">
+  <h2>🃏 כרטיסי זיכרון</h2>
+  <p>לחץ על הכרטיס (או על רווח) כדי להפוך אותו. סמן "עוד לא" והכרטיס יחזור בסוף.</p>
+  <div class="fc-top">
+    <select id="fcFilter" onchange="startFlash()" aria-label="בחירת קבוצת קודים">
+      <option value="all">כל הקודים</option><option value="top">⭐ נפוצים</option>
+      <option value="1">1XX מידע</option><option value="2">2XX הצלחה</option><option value="3">3XX הפניות</option>
+      <option value="4">4XX בקשה</option><option value="5">5XX שרת</option>
+    </select>
+    <button onclick="startFlash()">🔀 ערבב מחדש</button>
+    <span class="small" id="fcCount"></span>
+  </div>
+  <div id="fcBox"></div>
+  <div class="quiz-actions" id="fcActions">
+    <button onclick="flashMark(false)">😕 עוד לא</button>
+    <button onclick="flashMark(true)">✅ ידעתי</button>
   </div>
 </div>
 
@@ -290,6 +320,14 @@ const related={
 '408':['504','522'],'522':['524','504'],'524':['522','504']
 };
 let filter='all',current=null;
+const bk=()=>quizMode==='guess'?'bestGuess':'bestScore';
+let quizMode='regular';
+function setMode(m){
+ quizMode=m;
+ document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.m===m));
+ $('modeHint').firstChild.textContent=m==='guess'?'קראנו הסבר, באיזה קוד מדובר? ':'בדוק כמה אתה באמת יודע על קודי HTTP. ';
+ startQuiz();
+}
 let quizList=[],qi=0,points=0,answered=false,missed=[];
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -341,6 +379,35 @@ function backToList(){
  const el=[...document.querySelectorAll('.code-card')].find(c=>c.querySelector('.code').textContent===was);
  if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
 }
+const H='Host: example.com';
+const httpEx={
+'200':[`GET /index.html HTTP/1.1\n${H}`,'HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n&lt;!doctype html&gt;…'],
+'201':[`POST /api/users HTTP/1.1\n${H}\nContent-Type: application/json\n\n{"name":"Dana"}`,'HTTP/1.1 201 Created\nLocation: /api/users/42\nContent-Type: application/json\n\n{"id":42,"name":"Dana"}'],
+'204':[`DELETE /api/items/7 HTTP/1.1\n${H}`,'HTTP/1.1 204 No Content'],
+'206':[`GET /video.mp4 HTTP/1.1\n${H}\nRange: bytes=0-1023`,'HTTP/1.1 206 Partial Content\nContent-Range: bytes 0-1023/50000\nContent-Length: 1024'],
+'301':[`GET /old-page HTTP/1.1\n${H}`,'HTTP/1.1 301 Moved Permanently\nLocation: https://example.com/new-page'],
+'302':[`GET /promo HTTP/1.1\n${H}`,'HTTP/1.1 302 Found\nLocation: https://example.com/winter-sale'],
+'304':[`GET /logo.svg HTTP/1.1\n${H}\nIf-None-Match: "abc123"`,'HTTP/1.1 304 Not Modified\nETag: "abc123"'],
+'307':[`POST /submit HTTP/1.1\n${H}`,'HTTP/1.1 307 Temporary Redirect\nLocation: https://example.com/submit-v2'],
+'308':[`POST /submit HTTP/1.1\n${H}`,'HTTP/1.1 308 Permanent Redirect\nLocation: https://example.com/submit-v2'],
+'400':[`POST /api/users HTTP/1.1\n${H}\nContent-Type: application/json\n\n{"name": }`,'HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{"error":"Invalid JSON"}'],
+'401':[`GET /api/profile HTTP/1.1\n${H}`,'HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer\n\n{"error":"Login required"}'],
+'403':[`GET /admin HTTP/1.1\n${H}\nAuthorization: Bearer user-token`,'HTTP/1.1 403 Forbidden\n\n{"error":"You do not have access"}'],
+'404':[`GET /no-such-page HTTP/1.1\n${H}`,'HTTP/1.1 404 Not Found\nContent-Type: text/html; charset=utf-8\n\n&lt;h1&gt;Page not found&lt;/h1&gt;'],
+'405':[`POST /about HTTP/1.1\n${H}`,'HTTP/1.1 405 Method Not Allowed\nAllow: GET, HEAD'],
+'409':[`POST /api/users HTTP/1.1\n${H}\nContent-Type: application/json\n\n{"username":"dana"}`,'HTTP/1.1 409 Conflict\n\n{"error":"Username already taken"}'],
+'410':[`GET /old-article HTTP/1.1\n${H}`,'HTTP/1.1 410 Gone'],
+'413':[`POST /upload HTTP/1.1\n${H}\nContent-Length: 900000000`,'HTTP/1.1 413 Content Too Large'],
+'415':[`POST /api/users HTTP/1.1\n${H}\nContent-Type: text/plain`,'HTTP/1.1 415 Unsupported Media Type'],
+'418':[`BREW /pot HTTP/1.1\n${H}`,"HTTP/1.1 418 I'm a teapot"],
+'422':[`POST /api/users HTTP/1.1\n${H}\nContent-Type: application/json\n\n{"email":"not-an-email"}`,'HTTP/1.1 422 Unprocessable Content\n\n{"error":"email is invalid"}'],
+'429':[`GET /api/search HTTP/1.1\n${H}`,'HTTP/1.1 429 Too Many Requests\nRetry-After: 30'],
+'500':[`GET /api/report HTTP/1.1\n${H}`,'HTTP/1.1 500 Internal Server Error\n\n{"error":"Something went wrong"}'],
+'502':[`GET / HTTP/1.1\n${H}`,'HTTP/1.1 502 Bad Gateway'],
+'503':[`GET / HTTP/1.1\n${H}`,'HTTP/1.1 503 Service Unavailable\nRetry-After: 120'],
+'504':[`GET /api/slow HTTP/1.1\n${H}`,'HTTP/1.1 504 Gateway Timeout']
+};
+function exFor(x){return httpEx[x[0]]||[`GET /resource HTTP/1.1\n${H}`,`HTTP/1.1 ${x[0]} ${x[1]}`]}
 function showDetail(code){
  const i=all.findIndex(a=>a[0]===code);
  if(i<0){closeDetail();return}
@@ -362,8 +429,11 @@ function showDetail(code){
  <p>${x[3]}</p>
  <h3>💡 דוגמה מהחיים</h3>
  <p>${x[4]}</p>
- <h3>📨 איך זה נראה בתשובת השרת</h3>
- <div class="example">HTTP/1.1 ${x[0]} ${x[1]}</div>
+ <h3>📨 איך זה נראה ברשת</h3>
+ <div class="reqlabel">בקשה מהדפדפן</div>
+ <div class="example">${exFor(x)[0]}</div>
+ <div class="reqlabel">תשובת השרת</div>
+ <div class="example">${exFor(x)[1]}</div>
  ${tips?`<div class="fixbox"><b>🛠️ איך מתקנים?</b><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
  ${rel.length?`<h3>🔗 קודים קשורים</h3><div class="chips">${rel.map(c=>`<button class="chip" onclick="openCode('${c}')"><b class="${cls(c)}">${c}</b> ${all.find(a=>a[0]===c)[2]}</button>`).join('')}</div>`:''}
  <div class="pager">
@@ -385,9 +455,10 @@ function route(){
 window.addEventListener('hashchange',route);
 
 function showPage(page,keepDetail){
- ['library','quiz','about'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
+ ['library','quiz','flash','about'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
  if(page==='library'&&!keepDetail&&current)closeDetail();
+ if(page==='flash'&&!fcList.length)startFlash();
 }
 
 /* מבחן */
@@ -415,12 +486,36 @@ const questions=[
 ["איזה קוד מופיע כשהקובץ שהעלית גדול מדי?",["413","408","416","511"],0],
 ["מה אומר 521 של Cloudflare?",["השרת המקורי מסרב לחיבור","תעודת SSL פגה","הדף עבר","המשתמש חסום"],0],
 ["אתה מקבל 5XX. של מי האחריות בדרך כלל?",["של המשתמש","של השרת","של הדפדפן בלבד","של ספק האינטרנט"],1],
-["אתר שרץ ב-GitHub Pages מחזיר 404 על הדף הראשי. מה כדאי לבדוק?",["ששם הקובץ הראשי הוא index.html","שהמחשב מחובר ל-Wi-Fi","שהדפדפן מעודכן","שיש מספיק זיכרון בשרת"],0]
+["אתר שרץ ב-GitHub Pages מחזיר 404 על הדף הראשי. מה כדאי לבדוק?",["ששם הקובץ הראשי הוא index.html","שהמחשב מחובר ל-Wi-Fi","שהדפדפן מעודכן","שיש מספיק זיכרון בשרת"],0],
+["שלחת טופס והשרת החזיר 422. מה הסיבה הסבירה?",["הנתונים בטופס לא תקינים","השרת כבוי","הדף עבר כתובת","אין אינטרנט"],0],
+["איזה קוד מתאים לאתר שמגביל בקשות חוזרות?",["429","404","304","501"],0],
+["מה ההבדל בין 307 ל-302?",["307 שומר על שיטת הבקשה המקורית","307 היא הפניה קבועה","307 היא שגיאת שרת","אין שום קשר ביניהם"],0],
+["איזה קוד מתאים כשמשאב נמחק לצמיתות והשרת יודע זאת?",["410","404","304","403"],0],
+["מה אומר 206?",["הוחזר רק חלק מהתוכן","הבקשה נכשלה","נדרשת הזדהות","הפניה קבועה"],0],
+["מה אומר 511?",["נדרשת הזדהות ברשת","השרת עמוס","הקובץ גדול מדי","אין הרשאה"],0],
+["איזה קוד מצביע על Content-Type שאינו נתמך?",["415","406","404","409"],0],
+["איזה קוד מתאים להתנגשות, כמו שם משתמש שכבר תפוס?",["409","400","401","503"],0],
+["איזו משפחה מציינת הצלחה?",["2XX","3XX","4XX","5XX"],0],
+["השרת האחורי לא ענה בזמן לשער, ואתה מקבל:",["504","403","301","204"],0],
+["מה אומר 451?",["התוכן חסום מסיבות משפטיות","השרת עמוס","הקובץ לא נמצא","הכותרות גדולות מדי"],0],
+["מה אומר 100?",["השרת מצפה להמשך שליחת הבקשה","הבקשה הצליחה","הדף עבר","קרתה שגיאה"],0],
+["איזה קוד מתאים ל-API שמחק משאב ואין מה להחזיר?",["204","200 עם דף שגיאה","301","410 תמיד"],0],
+["קיבלת 524 מ-Cloudflare. מה קרה?",["החיבור הצליח אך השרת לא החזיר תשובה בזמן","תעודת ה-SSL פגה","השרת כבוי","הדף עבר"],0],
+["מה אומר 308?",["הפניה קבועה תוך שמירה על שיטת הבקשה","הפניה זמנית","שגיאת שרת","לא נמצא"],0],
+["קוד 4XX מציין שהבעיה היא בדרך כלל:",["בבקשה של הלקוח","בחשמל של השרת","בכבלי הרשת","בספק האינטרנט"],0],
+["איזה קוד אומר שהדפדפן צריך להמשיך להשתמש בגרסה השמורה אצלו?",["304","200","206","410"],0],
+["מה ההבדל בין 502 ל-504?",["502 תשובה לא תקינה משרת אחר, 504 לא נענה בזמן","502 הצלחה ו-504 שגיאה","אין הבדל","502 בעיית לקוח ו-504 הפניה"],0],
+["אתר מחזיר 403 למשתמש מחובר. מה כנראה חסר לו?",["הרשאה למשאב","אינטרנט מהיר","עדכון דפדפן","כתובת IP חדשה"],0]
 ];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildPool(){
+ if(quizMode==='guess')return all.map(x=>{
+  const wrong=shuffle(all.filter(a=>a[0]!==x[0]&&a[0][0]===x[0][0]).map(a=>a[0])).slice(0,3);
+  const opts=shuffle([x[0],...wrong]);
+  return {q:`איזה קוד מתאים להסבר הזה? "${x[3]}"`,opts,a:opts.indexOf(x[0])};
+ });
  const manual=questions.map(q=>({q:q[0],opts:q[1],a:q[2]}));
- const auto=popular.filter(c=>!manual.some(m=>m.q.includes(c))).map(c=>{
+ const auto=all.map(a=>a[0]).filter(c=>!manual.some(m=>m.q.includes(c))).map(c=>{
   const x=all.find(a=>a[0]===c);
   const wrong=shuffle(all.filter(a=>a[2]!==x[2]&&a[0][0]!==c[0]).map(a=>a[2])).slice(0,3);
   const opts=shuffle([x[2],...wrong]);
@@ -435,7 +530,7 @@ function startQuiz(){
  });
  qi=0;points=0;missed=[];
  $('score').classList.add('hidden');
- $('best').textContent=store.get('bestScore')?`ציון שיא: ${store.get('bestScore')} מתוך 10`:'';
+ $('best').textContent=store.get(bk())?`ציון שיא: ${store.get(bk())} מתוך 10`:'';
  showQuestion();
 }
 function showQuestion(){
@@ -467,20 +562,48 @@ function nextQuestion(){
  $('progress').style.width='100%';
  $('question').innerHTML='<h2>סיימת את המבחן! 🎉</h2>';
  $('options').innerHTML='';$('feedback').innerHTML='';$('next').classList.add('hidden');
- const best=+store.get('bestScore')||0;
+ const best=+store.get(bk())||0;
  const isBest=points>best;
- if(isBest)store.set('bestScore',points);
+ if(isBest)store.set(bk(),points);
  $('best').textContent=`ציון שיא: ${Math.max(points,best)} מתוך 10`;
  $('score').innerHTML=`<div class="result good" style="text-align:center"><h2>${points} מתוך ${quizList.length}</h2>${points===10?'מושלם! 🏆':points>=7?'עבודה טובה! 👏':'ממשיכים ללמוד ומשתפרים! 💪'}${isBest&&points>0?'<br><b>🎖️ שיא חדש!</b>':''}</div>`
  +(missed.length?`<div class="card"><b>כדאי לחזור על:</b><ul>${missed.map(m=>`<li>${m.q} ← ${m.opts[m.a]}</li>`).join('')}</ul></div>`:'');
  $('score').classList.remove('hidden');
 }
 
+/* כרטיסי זיכרון */
+let fcList=[],fci=0,fcFlip=false,fcKnown=0;
+function startFlash(){
+ const f=$('fcFilter').value;
+ fcList=shuffle(all.filter(x=>f==='all'||(f==='top'?popular.includes(x[0]):x[0][0]===f)));
+ fci=0;fcKnown=0;showFlash();
+}
+function showFlash(){
+ const left=fcList.length-fci;
+ $('fcCount').textContent=left>0?`נשארו ${left} כרטיסים · ידעת ${fcKnown}`:'';
+ if(left<=0){
+  $('fcBox').innerHTML=`<div class="result good" style="text-align:center"><h2>סיימת! 🎉</h2>עברת על כל הכרטיסים. אפשר לערבב ולהתחיל מחדש.</div>`;
+  $('fcActions').classList.add('hidden');return;
+ }
+ $('fcActions').classList.toggle('hidden',!fcFlip);
+ const x=fcList[fci];
+ $('fcBox').innerHTML=fcFlip
+  ?`<div class="flash" tabindex="0" role="button" onclick="flipFlash()"><div class="${cls(x[0])}" style="font-size:30px;font-weight:bold">${x[0]} – ${x[2]}</div><div style="direction:ltr">${x[1]}</div><p>${x[3]}</p><div class="small">💡 ${x[4]}</div></div>`
+  :`<div class="flash" tabindex="0" role="button" onclick="flipFlash()"><div class="big ${cls(x[0])}">${x[0]}</div><div class="small">מה המשמעות? לחץ כדי להפוך</div></div>`;
+}
+function flipFlash(){fcFlip=!fcFlip;showFlash()}
+function flashMark(known){
+ if(fci>=fcList.length)return;
+ if(known)fcKnown++;else fcList.push(fcList[fci]);
+ fci++;fcFlip=false;showFlash();
+}
+
 /* קיצורי מקלדת וגלילה */
 document.addEventListener('keydown',e=>{
  const tag=(e.target.tagName||'').toLowerCase();
  const typing=tag==='input'||tag==='textarea';
- if(e.key==='/'&&!typing){e.preventDefault();showPage('library',true);if(current)closeDetail();$('search').focus()}
+ if(e.key===' '&&!typing&&!e.target.closest('#fcActions,select')&&!$('flash').classList.contains('hidden')){e.preventDefault();if(fci<fcList.length)flipFlash()}
+ else if(e.key==='/'&&!typing){e.preventDefault();showPage('library',true);if(current)closeDetail();$('search').focus()}
  else if(e.key==='Escape'){if(typing)e.target.blur();else if(current)backToList()}
  else if(!typing&&current&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
   const i=all.findIndex(a=>a[0]===current),n=all[i+(e.key==='ArrowLeft'?1:-1)];
